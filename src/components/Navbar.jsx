@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, useLocation } from 'react-router-dom';
+import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../auth/AuthContext.jsx';
 
 const links = [
   { to: '/', label: 'Home' },
@@ -7,13 +8,21 @@ const links = [
   { to: '/projects', label: 'Projects' },
   { to: '/services', label: 'Services' },
   { to: '/references', label: 'References' },
-  { to: '/contact', label: 'Contact' },
-  { to: '/admin', label: 'Admin' }
+  { to: '/contact', label: 'Contact' }
 ];
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { isAuthenticated, signOut } = useAuth();
+
+  // Go to the sign in page first, then delete the token. Done the other way round,
+  // an admin page would see the signed out state and redirect on its own.
+  function handleSignOut() {
+    navigate('/signin', { state: { notice: 'You have signed out.' } });
+    signOut();
+  }
 
   // Close the mobile menu after the user picks a page.
   useEffect(() => {
@@ -47,6 +56,28 @@ function Navbar() {
               {link.label}
             </NavLink>
           ))}
+
+          {/* The admin link only shows up for a signed in user. */}
+          {isAuthenticated ? (
+            <>
+              <NavLink
+                to="/admin"
+                className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+              >
+                Admin
+              </NavLink>
+              <button type="button" className="nav-link nav-button" onClick={handleSignOut}>
+                Sign out
+              </button>
+            </>
+          ) : (
+            <NavLink
+              to="/signin"
+              className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}
+            >
+              Sign in
+            </NavLink>
+          )}
         </nav>
 
         <button

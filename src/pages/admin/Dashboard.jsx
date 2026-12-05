@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useList } from '../../hooks/useList.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
 import { resourceKeys, resources } from '../../admin/resources.js';
 
 // One card per backend model, with the number of records and links to manage them.
@@ -32,6 +33,9 @@ function DashboardCard({ resource }) {
 }
 
 function Dashboard() {
+  const { user } = useAuth();
+  const name = [user?.firstname, user?.lastname].filter(Boolean).join(' ');
+
   return (
     <div className="page">
       <section className="section">
@@ -40,6 +44,9 @@ function Dashboard() {
         <p className="lead">
           Add, edit and delete the content of the site. Every change is saved to the database
           through the backend API.
+        </p>
+        <p className="meta signed-in-as">
+          Signed in as {name ? `${name} (${user.email})` : user?.email}
         </p>
 
         <div className="grid two">

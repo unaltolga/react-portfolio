@@ -1,4 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap');
+/* The Manrope font is bundled with the site (@fontsource/manrope, imported in
+   main.jsx) instead of loaded from Google Fonts, so no outside request blocks the page. */
 
 :root {
   --bg: #080c18;
@@ -229,6 +230,15 @@ main {
   color: var(--accent-light);
 }
 
+/* "Sign out" is a button, styled like the links next to it. */
+.nav-button {
+  border: none;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
 .menu-button {
   display: none;
   align-items: center;
@@ -371,6 +381,10 @@ main {
   padding: 0;
   gap: 0;
   overflow: hidden;
+}
+
+.media-card picture {
+  display: block;
 }
 
 .media-card img {
@@ -1078,6 +1092,26 @@ textarea.error {
 .field .hint {
   font-size: 0.8rem;
   color: var(--faint);
+}
+
+/* Sign in and sign up */
+
+.auth-card {
+  max-width: 520px;
+}
+
+.form-footer {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.form-footer a {
+  color: var(--accent-light);
+  font-weight: 600;
+}
+
+.signed-in-as {
+  margin-top: 8px;
 }
 
 /* The calendar icon of the date field follows the dark theme. */

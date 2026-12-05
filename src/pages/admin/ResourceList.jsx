@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../../api/client.js';
-import { useList } from '../../hooks/useList.js';
+import { forgetList, useList } from '../../hooks/useList.js';
 import LoadStatus from '../../components/LoadStatus.jsx';
 import { resources } from '../../admin/resources.js';
+import { useAuth } from '../../auth/AuthContext.jsx';
 
 // List page for one resource: shows every record from the database in a table,
 // with links to edit them and a button to delete them.
@@ -12,6 +13,7 @@ function ResourceList({ resource }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { status, items, error, reload } = useList(resource);
+  const { user, signOut } = useAuth();
 
   // After a save, the form sends a message such as "The project was added."
   const [notice, setNotice] = useState(location.state?.notice || '');
@@ -32,6 +34,13 @@ function ResourceList({ resource }) {
     setDeleteError('');
     try {
       await api.remove(resource, id);
+      forgetList(resource);
+      // Deleting your own account ends your session.
+      if (resource === 'users' && user && id === user.id) {
+        navigate('/signin', { state: { notice: 'Your account was deleted.' } });
+        signOut();
+        return;
+      }
       setNotice(`The ${config.singular} was deleted.`);
       setConfirmId(null);
       // The delete answer has no data, so load the list again from the database.

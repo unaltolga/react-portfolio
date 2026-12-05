@@ -66,7 +66,7 @@ export const resources = {
   users: {
     title: 'Users',
     singular: 'user',
-    description: 'Accounts for the site. Sign-in with these accounts comes in the next assignment.',
+    description: 'Accounts that can sign in to this admin area. The backend stores only a hash of each password.',
     fields: [
       { name: 'firstname', label: 'First name', type: 'text', required: true },
       { name: 'lastname', label: 'Last name', type: 'text', required: true },

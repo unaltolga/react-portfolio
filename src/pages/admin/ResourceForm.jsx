@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../../api/client.js';
+import { forgetList } from '../../hooks/useList.js';
 import { resources, toFormValues, toPayload, validate } from '../../admin/resources.js';
 
 // The form values live in a reducer. "load" fills the form with a stored record
@@ -84,6 +85,7 @@ function ResourceForm({ resource }) {
       } else {
         await api.create(resource, payload);
       }
+      forgetList(resource);
       navigate(`/admin/${resource}`, {
         state: { notice: `The ${config.singular} was ${isEdit ? 'updated' : 'added'}.` }
       });
