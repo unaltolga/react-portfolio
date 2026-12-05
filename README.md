@@ -116,7 +116,17 @@ CYPRESS_apiUrl=https://portfolio-backend-sand-three.vercel.app npx cypress run
 
 ## Performance (Assignment 4)
 
-Lighthouse on the Projects page pointed at four problems. What changed:
+Lighthouse (mobile, Performance) on the live Projects page, before and after the changes:
+
+| | Before | After |
+|---|---|---|
+| Performance score | 71 | 98 |
+| First Contentful Paint | 2.5 s | 1.4 s |
+| Largest Contentful Paint | 3.5 s | 2.2 s |
+| Total Blocking Time | 610 ms | 0 ms |
+| Cumulative Layout Shift | 0 | 0 |
+
+The report for the final version is in the submission as a PDF. What changed:
 
 - **Render-blocking font CSS from Google Fonts.** The Manrope font is now bundled with the site
   (`@fontsource/manrope`, Latin letters only), so no outside stylesheet blocks the first paint.
@@ -130,6 +140,9 @@ Lighthouse on the Projects page pointed at four problems. What changed:
   (`React.lazy`), so visitors of the public pages download less code.
 - Lists are kept in memory (`useList`), so going back to a page shows it at once and refreshes it
   in the background.
+- **Layout shift.** Once the font no longer blocked the first paint, the page showed up before
+  the projects arrived and the footer jumped down when they did (CLS 0.37). Grey placeholder
+  cards of about the same size now hold the space while the list loads (CLS back to 0).
 
 ## Folder structure
 
