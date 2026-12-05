@@ -9,3 +9,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 vite.config.js.timestamp-*
+
+# Cypress output
+cypress/videos
+cypress/screenshots
+cypress/downloads
