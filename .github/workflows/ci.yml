@@ -1,0 +1,45 @@
+# Continuous integration: on every push and pull request, lint and build the
+# site, then run the Cypress end-to-end tests against the built site.
+# Vercel deploys main after the push (continuous deployment).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # The build does not need the Cypress app.
+      CYPRESS_INSTALL_BINARY: 0
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+
+  e2e:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Installs the packages and the Cypress app, builds the site, serves it
+      # and runs the tests in cypress/e2e against it and the live backend.
+      - uses: cypress-io/github-action@v6
+        with:
+          build: npm run build
+          start: npx vite preview --port 4173 --strictPort
+          wait-on: http://localhost:4173
+        env:
+          CYPRESS_BASE_URL: http://localhost:4173
+          CYPRESS_apiUrl: https://portfolio-backend-sand-three.vercel.app
