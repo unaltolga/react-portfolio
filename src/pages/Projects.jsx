@@ -1,6 +1,10 @@
 import { useList } from '../hooks/useList.js';
 import LoadStatus from '../components/LoadStatus.jsx';
 import { formatMonthYear } from '../utils/dates.js';
+import { webpSrcSet } from '../utils/images.js';
+
+// Width of one card image on the page, so the browser picks the right WebP size.
+const imageSizes = '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 380px';
 
 function Projects() {
   // The projects come from the database through the backend API.
@@ -23,9 +27,31 @@ function Projects() {
 
         {status === 'ready' && projects.length > 0 && (
           <div className="grid">
-            {projects.map((project) => (
+            {projects.map((project, index) => (
               <article key={project.id} className="card media-card">
-                {project.image && <img src={project.image} alt={project.title} />}
+                {project.image && (
+                  // WebP copies when they exist, the stored image otherwise. The first
+                  // image is the largest thing on screen, so it loads first; the others
+                  // wait until they are close to the screen.
+                  <picture>
+                    {webpSrcSet(project.image) && (
+                      <source
+                        type="image/webp"
+                        srcSet={webpSrcSet(project.image)}
+                        sizes={imageSizes}
+                      />
+                    )}
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      width="1200"
+                      height="800"
+                      loading={index === 0 ? 'eager' : 'lazy'}
+                      fetchpriority={index === 0 ? 'high' : undefined}
+                      decoding="async"
+                    />
+                  </picture>
+                )}
 
                 <div className="card-body">
                   {project.completion && (
