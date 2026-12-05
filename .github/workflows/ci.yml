@@ -38,8 +38,10 @@ jobs:
       - uses: cypress-io/github-action@v6
         with:
           build: npm run build
-          start: npx vite preview --port 4173 --strictPort
-          wait-on: http://localhost:4173
+          # 127.0.0.1, not localhost: on the runner "localhost" can mean IPv6 (::1)
+          # while the server listens on IPv4, and the wait then fails.
+          start: npx vite preview --host 127.0.0.1 --port 4173 --strictPort
+          wait-on: http://127.0.0.1:4173
         env:
-          CYPRESS_BASE_URL: http://localhost:4173
+          CYPRESS_BASE_URL: http://127.0.0.1:4173
           CYPRESS_apiUrl: https://portfolio-backend-sand-three.vercel.app
