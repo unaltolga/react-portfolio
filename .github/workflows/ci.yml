@@ -33,15 +33,21 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Installs the packages and the Cypress app, builds the site, serves it
-      # and runs the tests in cypress/e2e against it and the live backend.
-      - uses: cypress-io/github-action@v6
-        with:
-          build: npm run build
-          # 127.0.0.1, not localhost: on the runner "localhost" can mean IPv6 (::1)
-          # while the server listens on IPv4, and the wait then fails.
-          start: npx vite preview --host 127.0.0.1 --port 4173 --strictPort
-          wait-on: http://127.0.0.1:4173
+      # Installs the packages and the Cypress app, builds the site, serves it and
+      # runs the tests in cypress/e2e against it and the live backend.
+      - run: npm ci
+      - run: npm run build
+      - name: Serve the build
+        run: |
+          # nohup keeps the server running for the next step.
+          nohup npx vite preview --host 127.0.0.1 --port 4173 --strictPort > preview.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:4173 > /dev/null && exit 0
+            sleep 1
+          done
+          echo "The preview server did not start" && exit 1
+      - name: Cypress tests
+        run: npx cypress run
         env:
           CYPRESS_BASE_URL: http://127.0.0.1:4173
           CYPRESS_apiUrl: https://portfolio-backend-sand-three.vercel.app
