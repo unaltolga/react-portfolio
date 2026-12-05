@@ -6,6 +6,34 @@ import { webpSrcSet } from '../utils/images.js';
 // Width of one card image on the page, so the browser picks the right WebP size.
 const imageSizes = '(max-width: 600px) 100vw, (max-width: 900px) 50vw, 380px';
 
+// Grey placeholder cards with about the size of the real ones. They hold the space
+// while the projects load, so the page does not jump when the cards arrive.
+function PlaceholderCards() {
+  return (
+    <>
+      <p className="visually-hidden" role="status">
+        Loading projects...
+      </p>
+      <div className="grid" aria-hidden="true">
+        {[0, 1, 2].map((n) => (
+          <div key={n} className="card media-card">
+            <div className="skeleton skeleton-image" />
+            <div className="card-body">
+              <div className="skeleton skeleton-line short" />
+              <div className="skeleton skeleton-line title" />
+              <div className="skeleton-text">
+                <div className="skeleton skeleton-line" />
+                <div className="skeleton skeleton-line" />
+                <div className="skeleton skeleton-line short" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function Projects() {
   // The projects come from the database through the backend API.
   const { status, items: projects, error, reload } = useList('projects');
@@ -19,7 +47,10 @@ function Projects() {
           Projects from the last two years, with a short description and the completion date.
         </p>
 
-        <LoadStatus status={status} error={error} onRetry={reload} what="projects" />
+        {status === 'loading' && <PlaceholderCards />}
+        {status === 'error' && (
+          <LoadStatus status={status} error={error} onRetry={reload} what="projects" />
+        )}
 
         {status === 'ready' && projects.length === 0 && (
           <p className="status-note">No projects have been added yet.</p>

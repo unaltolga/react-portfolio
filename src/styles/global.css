@@ -393,6 +393,68 @@ main {
   object-fit: cover;
 }
 
+/* Placeholder cards on the Projects page while the list loads */
+.skeleton {
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.08),
+    rgba(148, 163, 184, 0.16),
+    rgba(148, 163, 184, 0.08)
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shine 1.4s ease-in-out infinite;
+}
+
+.skeleton-image {
+  height: 200px;
+  border-radius: 0;
+}
+
+.skeleton-line {
+  height: 18px;
+}
+
+.skeleton-line.short {
+  width: 45%;
+}
+
+.skeleton-line.title {
+  height: 28px;
+  width: 75%;
+}
+
+.skeleton-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@keyframes skeleton-shine {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Text for screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 .card-body {
   display: flex;
   flex-direction: column;
